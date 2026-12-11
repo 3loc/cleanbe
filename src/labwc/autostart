@@ -1,0 +1,6 @@
+# cleanbe — labwc autostart (run with sh at session start).
+"$HOME/.local/bin/cleanbe-wallpaper" --ensure
+swaybg -m fill -c '@ground@' \
+  -i "${XDG_DATA_HOME:-$HOME/.local/share}/cleanbe/wallpaper.png" >/dev/null 2>&1 &
+waybar >/dev/null 2>&1 &
+mako >/dev/null 2>&1 &

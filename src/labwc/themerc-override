@@ -1,0 +1,50 @@
+# cleanbe — labwc window frame. Read after the CleanBe theme directory, which
+# only carries the close/zoom button images.
+border.width:                             3
+window.titlebar.padding.width:            6
+window.titlebar.padding.height:           3
+window.label.text.justify:                Left
+
+# Focused window: the yellow tab. Everything else recedes to grey.
+window.active.title.bg:                   Gradient Vertical
+window.active.title.bg.color:             @accent_hi@
+window.active.title.bg.colorTo:           @accent@
+window.active.label.text.color:           @black@
+window.active.border.color:               @edge@
+window.inactive.title.bg:                 Solid
+window.inactive.title.bg.color:           @idle@
+window.inactive.label.text.color:         @soft@
+window.inactive.border.color:             @raised@
+
+window.button.width:                      22
+window.button.height:                     22
+window.button.spacing:                    2
+window.button.hover.bg.color:             #00000030
+window.button.hover.bg.corner-radius:     0
+window.active.button.unpressed.image.color:   @black@
+window.inactive.button.unpressed.image.color: @mute@
+
+window.active.shadow.size:                40
+window.active.shadow.color:               #00000090
+window.inactive.shadow.size:              30
+window.inactive.shadow.color:             #00000060
+
+menu.border.color:                        @shade@
+menu.border.width:                        1
+menu.title.bg.color:                      @accent@
+menu.title.text.color:                    @black@
+menu.items.bg.color:                      @raised@
+menu.items.text.color:                    @body@
+menu.items.active.bg.color:               @hover@
+menu.items.active.text.color:             @white@
+menu.separator.color:                     @dim@
+menu.separator.padding.width:             6
+menu.separator.padding.height:            3
+
+osd.bg.color:                             @surface@
+osd.border.color:                         @shade@
+osd.border.width:                         1
+osd.label.text.color:                     @body@
+osd.window-switcher.preview.border.color: @accent@
+snapping.overlay.region.bg.color:         #ffcb0030
+snapping.overlay.edge.bg.color:           #ffcb0030

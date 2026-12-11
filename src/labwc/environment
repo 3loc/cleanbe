@@ -1,0 +1,9 @@
+# cleanbe — Wayland only. Toolkits that can still pick X11 are told not to.
+XDG_CURRENT_DESKTOP=labwc:wlroots
+XCURSOR_SIZE=24
+GDK_BACKEND=wayland
+QT_QPA_PLATFORM=wayland
+SDL_VIDEODRIVER=wayland
+MOZ_ENABLE_WAYLAND=1
+ELECTRON_OZONE_PLATFORM_HINT=wayland
+_JAVA_AWT_WM_NONREPARENTING=1

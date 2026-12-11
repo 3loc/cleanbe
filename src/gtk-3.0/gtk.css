@@ -1,0 +1,10 @@
+/* cleanbe — GTK3 (Adwaita-dark) named colours. */
+@define-color theme_bg_color @surface@;
+@define-color theme_fg_color @body@;
+@define-color theme_base_color @bg@;
+@define-color theme_text_color @body@;
+@define-color theme_selected_bg_color @accent@;
+@define-color theme_selected_fg_color @black@;
+@define-color theme_unfocused_selected_bg_color @accent_lo@;
+@define-color theme_unfocused_selected_fg_color @black@;
+*:selected, selection { background-color: @accent@; color: @black@; }

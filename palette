@@ -1,0 +1,48 @@
+# cleanbe palette — the one place colours are defined.
+# name=rrggbb. In src/, @name@ expands to #rrggbb and @name:x@ to rrggbb.
+
+# greys, dark to light
+ground=161616
+bg=1c1c1c
+surface=2b2b2b
+raised=323232
+edge=3a3a3a
+idle=464646
+dim=505050
+hover=5a5a5a
+mute=989898
+soft=bebebe
+body=e0e0e0
+white=ffffff
+black=000000
+shade=141414
+
+# the one accent: BeOS tab yellow
+accent=ffcb00
+accent_hi=ffe680
+accent_lo=e0a800
+accent_edge=7a5c00
+
+# status
+ok=50c850
+warn=fad046
+crit=ff5a50
+info=6090ff
+
+# terminal ANSI 0-15
+c0=2c3037
+c1=ec6a78
+c2=8fcf7d
+c3=e8c17a
+c4=6aaef5
+c5=c98ae6
+c6=5cc4cf
+c7=b4b8bf
+c8=5f6570
+c9=ff8592
+c10=a9e395
+c11=f7d595
+c12=8cc2ff
+c13=dca5f2
+c14=7ad6df
+c15=eceef1

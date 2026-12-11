@@ -1,0 +1,23 @@
+# cleanbe — ghostty theme. Selected by "theme = cleanbe" in the ghostty config.
+background = @bg@
+foreground = @body@
+cursor-color = @accent@
+cursor-text = @black@
+selection-background = @accent@
+selection-foreground = @black@
+palette = 0=@c0@
+palette = 1=@c1@
+palette = 2=@c2@
+palette = 3=@c3@
+palette = 4=@c4@
+palette = 5=@c5@
+palette = 6=@c6@
+palette = 7=@c7@
+palette = 8=@c8@
+palette = 9=@c9@
+palette = 10=@c10@
+palette = 11=@c11@
+palette = 12=@c12@
+palette = 13=@c13@
+palette = 14=@c14@
+palette = 15=@c15@

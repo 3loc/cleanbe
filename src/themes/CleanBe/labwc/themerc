@@ -1,0 +1,3 @@
+# CleanBe — exists for the button images beside this file. labwc loads custom
+# buttons only from a theme directory named by <theme><name>. Colours and
+# metrics live in ~/.config/labwc/themerc-override.

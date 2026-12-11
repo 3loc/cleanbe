@@ -1,0 +1,16 @@
+/* cleanbe — waybar. Grey bar, a yellow host tab, yellow clock. */
+* { font-family: monospace; font-size: 12px; border: none; border-radius: 0; min-height: 0; }
+window#waybar { background: @surface@; color: @body@; border-bottom: 1px solid @shade@; }
+#custom-host { background: @accent@; color: @black@; font-weight: bold; padding: 0 12px; }
+#workspaces button { color: @mute@; padding: 0 8px; background: transparent; min-width: 0; }
+#workspaces button:hover { background: @hover@; color: @white@; box-shadow: none; }
+#workspaces button.active { color: @accent@; box-shadow: inset 0 -2px @accent@; }
+#network, #custom-tailnet { color: @info@; padding: 0 10px; }
+#network.disconnected { color: @dim@; }
+#pulseaudio, #battery, #tray { color: @body@; padding: 0 10px; }
+#pulseaudio.muted { color: @dim@; }
+#battery.warning { color: @warn@; }
+#battery.critical { color: @crit@; }
+#clock { color: @accent@; font-weight: bold; padding: 0 12px; }
+tooltip { background: @raised@; border: 1px solid @shade@; }
+tooltip label { color: @body@; }

@@ -1,0 +1,56 @@
+#!/bin/sh
+# cleanbe-wallpaper — a near-black desktop with "<host><user>" set small in the
+# bottom-right corner: host in tab yellow, user in grey.
+#
+#   cleanbe-wallpaper [--ensure] [WIDTHxHEIGHT]
+#
+# --ensure  render only if the wallpaper is missing or was made for another
+#           host, user or size (cheap enough to call at every login).
+# Override what is printed with CLEANBE_HOST / CLEANBE_USER.
+set -eu
+
+ensure=0 size=
+for a in "$@"; do
+  case $a in
+    --ensure) ensure=1 ;;
+    [0-9]*x[0-9]*) size=$a ;;
+    *) echo "usage: cleanbe-wallpaper [--ensure] [WIDTHxHEIGHT]" >&2; exit 2 ;;
+  esac
+done
+
+data=${XDG_DATA_HOME:-$HOME/.local/share}/cleanbe
+out=$data/wallpaper.png
+host=${CLEANBE_HOST:-$(uname -n)}; host=${host%%.*}
+user=${CLEANBE_USER:-$(id -un)}
+
+if [ -z "$size" ] && command -v wlr-randr >/dev/null 2>&1; then
+  size=$(wlr-randr 2>/dev/null | awk '/current/ && $1 ~ /^[0-9]+x[0-9]+$/ {print $1; exit}')
+fi
+size=${size:-1920x1080}
+w=${size%x*} h=${size#*x}
+
+stamp="$host $user $size @ground@ @accent@ @dim@"
+if [ "$ensure" -eq 1 ] && [ -s "$out" ] && [ "$(cat "$out.stamp" 2>/dev/null)" = "$stamp" ]; then
+  exit 0
+fi
+
+im=$(command -v magick || command -v convert) || { echo "cleanbe-wallpaper: ImageMagick not found" >&2; exit 1; }
+bold=$(fc-match -f '%{file}' 'sans-serif:bold')
+plain=$(fc-match -f '%{file}' 'sans-serif')
+[ -r "$bold" ] && [ -r "$plain" ] || { echo "cleanbe-wallpaper: no sans-serif font found (fontconfig)" >&2; exit 1; }
+
+pt=$((h / 24))        # text height follows the screen, not the pixel count
+margin=$((h / 16))
+mkdir -p "$data"
+tmp=$(mktemp "$data/wallpaper.XXXXXX.png")
+trap 'rm -f "$tmp"' EXIT
+"$im" -size "${w}x${h}" "xc:@ground@" \
+  \( +size -background none -pointsize "$pt" \
+     \( -font "$bold"  -fill '@accent@' "label:$host" \) \
+     \( -font "$plain" -fill '@dim@'    "label:$user" \) \
+     +append \) \
+  -gravity southeast -geometry "+${margin}+${margin}" -composite "$tmp"
+mv "$tmp" "$out"
+trap - EXIT
+printf '%s\n' "$stamp" > "$out.stamp"
+echo "$out"

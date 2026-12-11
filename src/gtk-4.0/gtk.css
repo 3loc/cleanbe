@@ -1,0 +1,14 @@
+/* cleanbe — libadwaita / GTK4 named colours. */
+@define-color accent_color @accent@;
+@define-color accent_bg_color @accent@;
+@define-color accent_fg_color @black@;
+@define-color window_bg_color @surface@;
+@define-color window_fg_color @body@;
+@define-color view_bg_color @bg@;
+@define-color view_fg_color @body@;
+@define-color headerbar_bg_color @raised@;
+@define-color headerbar_fg_color @body@;
+@define-color card_bg_color @raised@;
+@define-color dialog_bg_color @surface@;
+@define-color popover_bg_color @raised@;
+@define-color sidebar_bg_color @surface@;

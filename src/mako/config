@@ -1,0 +1,17 @@
+# cleanbe — mako notifications
+font=sans-serif 10
+background-color=@surface@
+text-color=@body@
+border-color=@accent@
+border-size=2
+border-radius=0
+padding=10
+width=340
+default-timeout=6000
+
+[urgency=low]
+border-color=@dim@
+
+[urgency=critical]
+border-color=@crit@
+default-timeout=0

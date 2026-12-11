@@ -1,0 +1,54 @@
+<?xml version="1.0"?>
+<!-- cleanbe — labwc config. Small on purpose: the frame, four desktops and a
+     handful of keys. Everything not listed here is labwc's default. -->
+<labwc_config>
+
+  <core>
+    <gap>0</gap>
+  </core>
+
+  <theme>
+    <!-- CleanBe holds the close/zoom button images; colours come from
+         themerc-override beside this file. -->
+    <name>CleanBe</name>
+    <cornerRadius>0</cornerRadius>
+    <!-- Close box left, title, zoom box right. No minimise button. -->
+    <titlebar><layout>close:max</layout></titlebar>
+    <font place="ActiveWindow"><name>sans-serif</name><size>10</size><weight>bold</weight></font>
+    <font place="InactiveWindow"><name>sans-serif</name><size>10</size><weight>normal</weight></font>
+    <font place="MenuItem"><name>sans-serif</name><size>10</size></font>
+    <font place="OnScreenDisplay"><name>sans-serif</name><size>10</size><weight>bold</weight></font>
+  </theme>
+
+  <!-- The bar lists these by name; rename freely. -->
+  <desktops>
+    <names><name>1:main</name><name>2:code</name><name>3:web</name><name>4:chat</name></names>
+  </desktops>
+
+  <keyboard>
+    <default/>
+    <keybind key="W-Return"><action name="Execute" command="sh -c 'exec ${TERMINAL:-foot}'"/></keybind>
+    <keybind key="W-space"><action name="Execute" command="fuzzel"/></keybind>
+    <keybind key="W-q"><action name="Close"/></keybind>
+    <keybind key="W-f"><action name="ToggleMaximize"/></keybind>
+    <keybind key="W-1"><action name="GoToDesktop" to="1"/></keybind>
+    <keybind key="W-2"><action name="GoToDesktop" to="2"/></keybind>
+    <keybind key="W-3"><action name="GoToDesktop" to="3"/></keybind>
+    <keybind key="W-4"><action name="GoToDesktop" to="4"/></keybind>
+    <keybind key="W-S-1"><action name="SendToDesktop" to="1"/></keybind>
+    <keybind key="W-S-2"><action name="SendToDesktop" to="2"/></keybind>
+    <keybind key="W-S-3"><action name="SendToDesktop" to="3"/></keybind>
+    <keybind key="W-S-4"><action name="SendToDesktop" to="4"/></keybind>
+    <!-- Put the frame on a window that opened before the rule below applied. -->
+    <keybind key="W-S-b"><action name="SetDecorations" decorations="full" forceSSD="yes"/></keybind>
+    <keybind key="W-S-r"><action name="Reconfigure"/></keybind>
+    <keybind key="W-S-e"><action name="Exit"/></keybind>
+  </keyboard>
+
+  <windowRules>
+    <!-- Every window gets the frame, including apps that would rather draw
+         their own header. Applied when a window first opens. -->
+    <windowRule identifier="*" serverDecoration="yes"/>
+  </windowRules>
+
+</labwc_config>

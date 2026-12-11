@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<openbox_menu>
+  <menu id="root-menu" label="cleanbe">
+    <item label="Terminal"><action name="Execute" command="sh -c 'exec ${TERMINAL:-foot}'"/></item>
+    <item label="Launcher"><action name="Execute" command="fuzzel"/></item>
+    <separator/>
+    <item label="Reload"><action name="Reconfigure"/></item>
+    <item label="Log out"><action name="Exit"/></item>
+  </menu>
+</openbox_menu>
