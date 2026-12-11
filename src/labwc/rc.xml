@@ -39,16 +39,14 @@
     <keybind key="W-S-2"><action name="SendToDesktop" to="2"/></keybind>
     <keybind key="W-S-3"><action name="SendToDesktop" to="3"/></keybind>
     <keybind key="W-S-4"><action name="SendToDesktop" to="4"/></keybind>
-    <!-- Put the frame on a window that opened before the rule below applied. -->
-    <keybind key="W-S-b"><action name="SetDecorations" decorations="full" forceSSD="yes"/></keybind>
+    <!-- Toggle the frame on the focused window. -->
+    <keybind key="W-S-b"><action name="ToggleDecorations"/></keybind>
     <keybind key="W-S-r"><action name="Reconfigure"/></keybind>
     <keybind key="W-S-e"><action name="Exit"/></keybind>
   </keyboard>
 
-  <windowRules>
-    <!-- Every window gets the frame, including apps that would rather draw
-         their own header. Applied when a window first opens. -->
-    <windowRule identifier="*" serverDecoration="yes"/>
-  </windowRules>
+  <!-- No rule forces the frame onto every window: apps that draw their own
+       header (browsers, Electron) would end up with two bars. Super+Shift+B
+       toggles the frame on the focused window when you do want it. -->
 
 </labwc_config>

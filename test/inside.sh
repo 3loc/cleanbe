@@ -23,7 +23,7 @@ sleep 3
 foot --title "Terminal" sh -c 'printf "\033[33mcleanbe\033[0m \$ ls\n"; ls --color /usr; sleep 30' &
 sleep 2
 gsettings set org.gnome.desktop.interface color-scheme prefer-dark 2>/dev/null || true
-zenity --info --title "About" --text "Every window gets the frame." &
+zenity --info --title "About" --text "A dialog under the frame." &
 sleep 6
 for p in waybar swaybg mako foot; do pgrep -x "$p" >/dev/null || echo "DOWN $p" >> /tmp/down; done
 grim /tmp/desktop.png

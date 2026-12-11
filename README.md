@@ -5,8 +5,9 @@ BeOS. Wayland only. One `make install`.
 
 ![cleanbe desktop](docs/desktop.png)
 
-- Every window gets the same frame: a yellow title bar when focused, grey when
-  not, a close box on the left and a zoom box on the right. Square corners.
+- Windows that ask the compositor for a frame get one: a yellow title bar when
+  focused, grey when not, a close box on the left and a zoom box on the right.
+  Square corners.
 - The wallpaper is near-black with `<host><user>` set small in the bottom-right
   corner — host in yellow, user in grey — rendered for your machine and screen.
 - The bar: host on the left, named desktops in the middle, addresses, volume,
@@ -60,7 +61,7 @@ running labwc session. Running `make install` again changes nothing.
 | Super+F | zoom (maximise) |
 | Super+1…4 | go to desktop |
 | Super+Shift+1…4 | send window to desktop |
-| Super+Shift+B | put the frame on a window that opened without it |
+| Super+Shift+B | toggle the frame on the focused window |
 | Super+Shift+R | reload labwc config |
 | Super+Shift+E | log out |
 
@@ -87,8 +88,8 @@ CLEANBE_HOST=box CLEANBE_USER=me cleanbe-wallpaper
 
 - labwc draws a full-width title bar. The short BeOS tab that only spans the
   title is not possible.
-- Apps that draw their own header (browsers, Electron apps) keep it, under the
-  frame.
+- Apps that draw their own header (browsers, Electron apps) keep it and get no
+  frame, so they do not end up with two bars. Super+Shift+B adds it per window.
 - X11 is not configured. Apps that only speak X11 run through Xwayland if your
   labwc has it; cleanbe does not theme them further.
 
