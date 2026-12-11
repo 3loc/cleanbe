@@ -10,8 +10,8 @@ BeOS. Wayland only. One `make install`.
   Square corners.
 - The wallpaper is near-black with `<host><user>` set small in the bottom-right
   corner — host in yellow, user in grey — rendered for your machine and screen.
-- The bar: host on the left, named desktops in the middle, addresses, volume,
-  tray and a yellow clock on the right.
+- The bar: open apps on the left, named desktops in the middle, addresses,
+  volume, tray and clock on the right. Small monospace text, no blocks of colour.
 - One accent colour. Everything else is grey.
 
 ## Install

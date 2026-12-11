@@ -1,16 +1,26 @@
-/* cleanbe — waybar. Grey bar, a yellow host tab, yellow clock. */
-* { font-family: monospace; font-size: 12px; border: none; border-radius: 0; min-height: 0; }
-window#waybar { background: @surface@; color: @body@; border-bottom: 1px solid @shade@; }
-#custom-host { background: @accent@; color: @black@; font-weight: bold; padding: 0 12px; }
-#workspaces button { color: @mute@; padding: 0 8px; background: transparent; min-width: 0; }
-#workspaces button:hover { background: @hover@; color: @white@; box-shadow: none; }
-#workspaces button.active { color: @accent@; box-shadow: inset 0 -2px @accent@; }
-#network, #custom-tailnet { color: @info@; padding: 0 10px; }
+/* cleanbe — waybar. Small monospace text on a grey strip; yellow marks only
+ * what is yours right now: open apps, the active desktop, the clock. */
+* { border: none; border-radius: 0; font-family: monospace; font-size: 10px; min-height: 0; padding: 0; margin: 0; }
+window#waybar { background-color: @surface@; color: @body@; border-bottom: 1px solid alpha(@accent@, 0.35); }
+
+#taskbar { padding-left: 4px; }
+#taskbar button { color: @accent@; padding: 0 5px; background: transparent; box-shadow: none; }
+#taskbar button:hover { color: @accent_hi@; background: transparent; }
+#taskbar button.active { text-decoration: underline; }
+
+#workspaces button { color: @mute@; padding: 0 4px; background: transparent; box-shadow: none; min-width: 0; }
+#workspaces button:hover { color: @body@; background: transparent; }
+#workspaces button.active { color: @accent@; text-decoration: underline; }
+
+#network, #custom-tailnet { color: @info@; padding: 0 8px; }
 #network.disconnected { color: @dim@; }
-#pulseaudio, #battery, #tray { color: @body@; padding: 0 10px; }
-#pulseaudio.muted { color: @dim@; }
-#battery.warning { color: @warn@; }
-#battery.critical { color: @crit@; }
-#clock { color: @accent@; font-weight: bold; padding: 0 12px; }
+#pulseaudio { padding: 0 6px 0 8px; }
+#pulseaudio.muted { color: @c8@; }
+#battery { padding: 0 6px; }
+#battery.charging, #battery.plugged { color: @ok@; }
+#battery.warning:not(.charging) { color: @warn@; }
+#battery.critical:not(.charging) { color: @crit@; }
+#tray { padding: 0 4px; margin: 2px 0 3px 0; }
+#clock { color: @accent@; padding: 0 8px 0 4px; }
 tooltip { background: @raised@; border: 1px solid @shade@; }
 tooltip label { color: @body@; }

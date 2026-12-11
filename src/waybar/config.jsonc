@@ -1,21 +1,21 @@
-// cleanbe — waybar. One thin bar: where you are, which desktop, how you are
-// connected, what time it is.
+// cleanbe — waybar. Open apps on the left, desktops in the middle,
+// addresses, volume, tray and clock on the right.
 {
   "layer": "top",
   "position": "top",
-  "height": 26,
+  "height": 28,
   "spacing": 0,
-  "modules-left": ["custom/host"],
+  "modules-left": ["wlr/taskbar"],
   "modules-center": ["ext/workspaces"],
   "modules-right": ["network", "custom/tailnet", "pulseaudio", "battery", "tray", "clock"],
 
-  "custom/host": { "exec": "uname -n | cut -d. -f1", "interval": "once", "tooltip": false },
+  "wlr/taskbar": { "format": "{app_id}", "on-click": "activate", "on-click-middle": "close", "tooltip-format": "{title}" },
   "ext/workspaces": { "format": "{name}", "on-click": "activate", "sort-by-id": true },
   "network": { "format": "{ipaddr}", "format-disconnected": "offline", "tooltip-format": "{ifname} {essid}", "interval": 10 },
   // Shown only where tailscale is installed and up.
   "custom/tailnet": { "exec": "tailscale ip -4 2>/dev/null | head -1", "exec-if": "command -v tailscale", "interval": 60, "tooltip": false },
   "pulseaudio": { "format": "vol {volume}%", "format-muted": "muted" },
-  "battery": { "format": "bat {capacity}%", "states": { "warning": 25, "critical": 10 } },
-  "tray": { "spacing": 8 },
-  "clock": { "format": "{:%a %d %b  %H:%M}", "tooltip-format": "{:%Y-%m-%d}" }
+  "battery": { "interval": 30, "format": "bat {capacity}%", "states": { "warning": 20, "critical": 10 } },
+  "tray": { "spacing": 6, "icon-size": 16 },
+  "clock": { "interval": 30, "format": "{:%a %d %b  %H:%M}", "tooltip-format": "<tt>{calendar}</tt>" }
 }
