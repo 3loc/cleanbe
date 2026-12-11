@@ -44,12 +44,22 @@ margin=$((h / 16))
 mkdir -p "$data"
 tmp=$(mktemp "$data/wallpaper.XXXXXX.png")
 trap 'rm -f "$tmp"' EXIT
-"$im" -size "${w}x${h}" "xc:@ground@" \
-  \( +size -background none -pointsize "$pt" \
-     \( -font "$bold"  -fill '@accent@' "label:$host" \) \
-     \( -font "$plain" -fill '@dim@'    "label:$user" \) \
-     +append \) \
-  -gravity southeast -geometry "+${margin}+${margin}" -composite "$tmp"
+# Pango lays both words out on one baseline and resolves fonts through
+# fontconfig (plain -font cannot pick the bold face out of a .ttc collection).
+# Builds without the pango coder fall back to two labels.
+if "$im" -list format 2>/dev/null | grep -qi '^ *PANGO'; then
+  "$im" -size "${w}x${h}" "xc:@ground@" \
+    \( +size -background none \
+       "pango:<span font='sans-serif bold ${pt}px' foreground='@accent@'>$host</span><span font='sans-serif ${pt}px' foreground='@dim@'>$user</span>" \) \
+    -gravity southeast -geometry "+${margin}+${margin}" -composite "$tmp"
+else
+  "$im" -size "${w}x${h}" "xc:@ground@" \
+    \( +size -background none -pointsize "$pt" \
+       \( -font "$bold"  -fill '@accent@' "label:$host" \) \
+       \( -font "$plain" -fill '@dim@'    "label:$user" \) \
+       +append \) \
+    -gravity southeast -geometry "+${margin}+${margin}" -composite "$tmp"
+fi
 mv "$tmp" "$out"
 trap - EXIT
 printf '%s\n' "$stamp" > "$out.stamp"
