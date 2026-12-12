@@ -1,7 +1,7 @@
 //@ pragma IconTheme CleanBe
 // cleanbe: the top bar, drawn the BeOS way: grey bevelled cells and the
 // CleanBe icons. Full width, and it reserves its own strip so no window sits
-// under it. Left to right: menu, one cell per open application, workspaces in
+// under it. Left to right: one cell per open application, workspaces in
 // the centre, then status, tray, date and clock.
 // Icons come from the CleanBe icon theme (icons/ in the repo). Colours are
 // palette tokens, expanded by tools/render.sh.
@@ -14,6 +14,8 @@ import Quickshell.Services.SystemTray
 import Quickshell.Widgets
 import QtQuick
 import QtQuick.Layouts
+import Qt.labs.folderlistmodel
+import Quickshell.Services.Pipewire
 
 ShellRoot {
     id: shell
@@ -37,15 +39,31 @@ ShellRoot {
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
-    // Volume, LAN address and host name: one small poll.
+    // Volume and LAN address: one small poll.
     property string statusText: ""
     readonly property var parts: statusText.split("|")
     readonly property int barH: 28
     Process {
         id: statusProc
-        command: ["sh", "-c", "v=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null | awk '{printf \"vol %d%%\", $2*100}'); h=$(cat /proc/sys/kernel/hostname); a=$(ip -4 -o addr show scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | head -1); printf '%s|%s|%s' \"$v\" \"$h\" \"$a\""]
+        command: ["sh", "-c", "v=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null | awk '{ if ($3 ~ /MUTED/) printf \"vol muted\"; else printf \"vol %d%%\", $2*100 + 0.5 }'); h=$(cat /proc/sys/kernel/hostname); a=$(ip -4 -o addr show scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | head -1); printf '%s|%s|%s' \"$v\" \"$h\" \"$a\""]
         stdout: StdioCollector { onStreamFinished: shell.statusText = text }
     }
+    // wpctl stays the source of the number; PipeWire only says when to re-read,
+    // so a change from the keyboard or another program shows at once.
+    PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
+    Connections {
+        target: Pipewire.defaultAudioSink ? Pipewire.defaultAudioSink.audio : null
+        function onVolumeChanged() { statusProc.running = true; }
+        function onMutedChanged() { statusProc.running = true; }
+    }
+    Connections {
+        target: Pipewire
+        function onDefaultAudioSinkChanged() { statusProc.running = true; }
+    }
+
+    // Run one volume command, then re-read the status so the cell follows at once.
+    function vol(cmd) { volProc.command = ["sh", "-c", cmd]; volProc.running = true; }
+    Process { id: volProc; onExited: statusProc.running = true }
     Timer { interval: 5000; running: true; repeat: true; triggeredOnStart: true; onTriggered: statusProc.running = true }
 
     // One bar per output, bound to the live screen list: a bare PanelWindow is
@@ -100,18 +118,13 @@ ShellRoot {
             Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                         height: 1; color: shell.cDark }
 
-            // Left: menu, then the open applications. Clipped so a long list
+            // Left: the open applications. Clipped so a long list
             // cannot run under the workspaces.
             Item {
                 anchors { left: parent.left; top: parent.top; bottom: parent.bottom; right: wsRow.left; rightMargin: 12 }
                 clip: true
                 Row {
                     anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
-                    Cell {
-                        onClicked: Quickshell.execDetached(["fuzzel"])
-                        Rectangle { implicitWidth: 13; implicitHeight: 13; color: shell.cAccent; border.width: 1; border.color: "@accent_edge@" }
-                        Text { text: shell.parts[1] || "menu"; color: shell.cBody; font.family: shell.sans; font.pixelSize: 12; font.weight: Font.Bold }
-                    }
                     Repeater {
                         model: panel.groups
                         Cell {
@@ -181,9 +194,13 @@ ShellRoot {
                     hoverable: false
                     Text { text: shell.parts[2] || ""; color: shell.cInfo; font.family: shell.mono; font.pixelSize: 10 }
                 }
+                // Volume: click mutes, the wheel steps 5%.
                 Cell {
-                    hoverable: false
                     visible: (shell.parts[0] || "") !== ""
+                    onClicked: shell.vol("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")
+                    onWheel: wheel => shell.vol(wheel.angleDelta.y > 0
+                        ? "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"
+                        : "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-")
                     Text { text: shell.parts[0] || ""; color: shell.cBody; font.family: shell.mono; font.pixelSize: 10 }
                 }
                 Cell {
@@ -224,57 +241,123 @@ ShellRoot {
         }
     }
 
-    // Desktop icons, top-left, under the windows: home, this disk, trash.
+    // The desktop: Home, disk and Trash, then whatever is in ~/Desktop, so it
+    // shows the same things as the Desktop folder in the file manager. Columns
+    // fill top to bottom from the top-left corner. Double-click opens; a
+    // .desktop file is shown by its Name and Icon and launched with gio.
+    readonly property string deskDir: (Quickshell.env("HOME") || "") + "/Desktop"
+    function suffixIcon(sfx) {
+        const k = String(sfx).toLowerCase();
+        if (["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp"].indexOf(k) >= 0) return "image-x-generic";
+        if (["mp3", "flac", "ogg", "wav", "m4a"].indexOf(k) >= 0) return "audio-x-generic";
+        if (["mp4", "mkv", "mov", "webm", "avi"].indexOf(k) >= 0) return "video-x-generic";
+        if (["zip", "gz", "xz", "zst", "tar", "7z", "rar"].indexOf(k) >= 0) return "package-x-generic";
+        if (k === "pdf") return "application-pdf";
+        return "text-x-generic";
+    }
+    FolderListModel {
+        id: deskFiles
+        folder: "file://" + shell.deskDir
+        showDirsFirst: true
+        showHidden: false
+        sortField: FolderListModel.Name
+    }
     Variants {
         model: Quickshell.screens
         PanelWindow {
+            id: deskWin
             required property var modelData
             screen: modelData
             anchors { top: true; left: true }
-            margins { top: 18; left: 18 }
-            implicitWidth: 76
-            implicitHeight: deskIcons.implicitHeight
+            margins { top: 14; left: 10 }
+            implicitWidth: Math.max(deskGrid.implicitWidth, 96)
+            implicitHeight: Math.max(modelData.height - shell.barH - 28, 76)
             exclusiveZone: 0
             color: "transparent"
+            mask: Region { item: deskGrid }
             WlrLayershell.namespace: "deskbar-icons"
             WlrLayershell.layer: WlrLayer.Bottom
 
-            ColumnLayout {
-                id: deskIcons
-                anchors { left: parent.left; right: parent.right }
-                spacing: 14
+            GridLayout {
+                id: deskGrid
+                flow: GridLayout.TopToBottom
+                rows: Math.max(1, Math.floor(deskWin.implicitHeight / 76))
+                rowSpacing: 14; columnSpacing: 0
                 Repeater {
                     model: [
                         { icon: "user-home", label: Quickshell.env("USER") || "home", open: Quickshell.env("HOME") },
                         { icon: "drive-harddisk", label: "disk", open: "/" },
                         { icon: "user-trash", label: "Trash", open: "trash:///" }
                     ]
-                    MouseArea {
-                        id: deskIcon
+                    DeskIcon {
                         required property var modelData
-                        Layout.fillWidth: true
-                        implicitHeight: 62
-                        hoverEnabled: true
-                        onDoubleClicked: Quickshell.execDetached(["xdg-open", modelData.open])
-                        IconImage {
-                            anchors { horizontalCenter: parent.horizontalCenter; top: parent.top }
-                            implicitSize: 40
-                            source: Quickshell.iconPath(deskIcon.modelData.icon, "folder")
-                        }
-                        Rectangle {
-                            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom }
-                            width: deskLabel.implicitWidth + 8; height: 16
-                            color: deskIcon.containsMouse ? shell.cAccent : "transparent"
-                            Text {
-                                id: deskLabel
-                                anchors.centerIn: parent
-                                text: deskIcon.modelData.label
-                                color: deskIcon.containsMouse ? "#000000" : shell.cBody
-                                font.family: shell.sans; font.pixelSize: 11
-                            }
-                        }
+                        label: modelData.label
+                        art: Quickshell.iconPath(modelData.icon, "folder")
+                        onOpened: Quickshell.execDetached(["xdg-open", modelData.open])
                     }
                 }
+                Repeater {
+                    model: deskFiles
+                    DeskIcon {
+                        id: fileIcon
+                        required property string fileName
+                        required property string filePath
+                        required property string fileSuffix
+                        required property bool fileIsDir
+                        readonly property bool launcher: !fileIsDir && fileSuffix === "desktop"
+                        readonly property string body: launcherText.item ? launcherText.item.text() : ""
+                        function field(key) {
+                            const m = body.match(new RegExp("^" + key + "=(.*)$", "m"));
+                            return m ? m[1].trim() : "";
+                        }
+                        Loader {
+                            id: launcherText
+                            active: fileIcon.launcher
+                            sourceComponent: FileView { path: fileIcon.filePath; blockLoading: true }
+                        }
+                        label: launcher ? (field("Name") || fileName) : fileName
+                        art: {
+                            if (fileIsDir) return Quickshell.iconPath("folder", "folder");
+                            if (!launcher) return Quickshell.iconPath(shell.suffixIcon(fileSuffix), "text-x-generic");
+                            const i = field("Icon");
+                            return i.charAt(0) === "/" ? "file://" + i : Quickshell.iconPath(i || "application-x-executable", "application-x-executable");
+                        }
+                        onOpened: Quickshell.execDetached(launcher ? ["gio", "launch", filePath]
+                            : ["xdg-open", filePath])
+                    }
+                }
+            }
+        }
+    }
+
+    // One desktop icon: picture, label underneath, yellow label when hovered.
+    component DeskIcon: MouseArea {
+        id: di
+        property string label: ""
+        property string art: ""
+        signal opened()
+        implicitWidth: 96
+        implicitHeight: 62
+        hoverEnabled: true
+        onDoubleClicked: di.opened()
+        IconImage {
+            anchors { horizontalCenter: parent.horizontalCenter; top: parent.top }
+            implicitSize: 40
+            source: di.art
+        }
+        Rectangle {
+            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom }
+            width: Math.min(diLabel.implicitWidth, di.width - 12) + 8; height: 16
+            color: di.containsMouse ? shell.cAccent : "transparent"
+            Text {
+                id: diLabel
+                anchors.centerIn: parent
+                width: parent.width - 8
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideMiddle
+                text: di.label
+                color: di.containsMouse ? "#000000" : shell.cBody
+                font.family: shell.sans; font.pixelSize: 11
             }
         }
     }

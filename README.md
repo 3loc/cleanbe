@@ -11,10 +11,13 @@ BeOS. Wayland only. One `make install`.
 - The wallpaper is near-black with `<host><user>` set small in the bottom-right
   corner — host in yellow, user in grey — rendered for your machine and screen.
 - The bar is one grey bevelled strip across the top that reserves its own
-  space: a menu cell, one cell per open app with its icon, named desktops in
-  the middle, then address, volume, tray, date and clock.
-- Home, disk and Trash sit on the desktop. Those and the folder, file and
-  device icons in your apps are BeOS-style drawings.
+  space: one cell per open app with its icon, named desktops in the middle,
+  then address, volume, tray, date and clock. Scroll on the volume to change
+  it, click to mute.
+- The desktop shows Home, disk, Trash and whatever is in `~/Desktop`, the
+  same folder your file manager calls Desktop. Double-click opens; a
+  `.desktop` launcher put there shows as its app. Those and the folder, file
+  and device icons in your apps are BeOS-style drawings.
 - One accent colour. Everything else is grey.
 
 ## Install

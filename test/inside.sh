@@ -19,6 +19,9 @@ foot --check-config >/dev/null 2>&1 || fail "foot rejects the installed config"
 export XDG_RUNTIME_DIR=/tmp/run-user; mkdir -p "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
 export WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1
 export WLR_HEADLESS_OUTPUTS=1
+# Something for the desktop to show: a launcher, a folder and a file.
+mkdir -p "$HOME/Desktop/projects"; : > "$HOME/Desktop/notes.txt"
+cp /usr/share/applications/foot.desktop "$HOME/Desktop/"
 cat > /tmp/session.sh <<'EOF'
 sleep 3
 foot --title "Files" --window-size-pixels 760x420 sh -c 'ls --color -l /usr; sleep 30' &
