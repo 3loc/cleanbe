@@ -10,8 +10,11 @@ BeOS. Wayland only. One `make install`.
   Square corners.
 - The wallpaper is near-black with `<host><user>` set small in the bottom-right
   corner — host in yellow, user in grey — rendered for your machine and screen.
-- The bar: open apps on the left, named desktops in the middle, addresses,
-  volume, tray and clock on the right. Small monospace text, no blocks of colour.
+- The bar is one grey bevelled strip across the top that reserves its own
+  space: a menu cell, one cell per open app with its icon, named desktops in
+  the middle, then address, volume, tray, date and clock.
+- Home, disk and Trash sit on the desktop. Those and the folder, file and
+  device icons in your apps are BeOS-style drawings.
 - One accent colour. Everything else is grey.
 
 ## Install
@@ -25,11 +28,14 @@ make install
 `make install` does three things:
 
 1. Installs what is missing with `pacman`, `apt-get` or `dnf`: labwc, waybar,
-   fuzzel, mako, swaybg, foot, ImageMagick, fontconfig, wlr-randr and a sans
-   font. If everything is already there it never calls the package manager.
+   fuzzel, mako, swaybg, foot, ImageMagick, fontconfig, wlr-randr, librsvg,
+   python and a sans font, plus Quickshell on Arch. If everything is already there it never calls the package manager.
 2. Writes the config into `~/.config` and `~/.local`. A file of yours that is
    in the way is kept beside it as `<file>.pre-cleanbe`.
-3. Renders the wallpaper.
+3. Renders the icon theme and the wallpaper.
+
+The bar is drawn by [Quickshell](https://quickshell.org/). Where `qs` is not
+installed (apt and dnf do not package it), a plain waybar strip stands in.
 
 Then log out and choose the **labwc** session, or run `make reload` inside a
 running labwc session. Running `make install` again changes nothing.
@@ -42,7 +48,9 @@ running labwc session. Running `make install` again changes nothing.
 |---|---|
 | labwc | `~/.config/labwc/{rc.xml,themerc-override,autostart,environment,menu.xml}` |
 | labwc buttons | `~/.local/share/themes/CleanBe/labwc/` |
-| waybar | `~/.config/waybar/{config.jsonc,style.css}` |
+| bar | `~/.config/quickshell/cleanbe/shell.qml` |
+| waybar (stand-in bar) | `~/.config/waybar/{config.jsonc,style.css}` |
+| icons | `~/.local/share/icons/CleanBe/`, selected through gsettings |
 | fuzzel | `~/.config/fuzzel/fuzzel.ini` |
 | mako | `~/.config/mako/config` |
 | foot | `~/.config/foot/foot.ini` |
@@ -97,10 +105,11 @@ CLEANBE_HOST=box CLEANBE_USER=me cleanbe-wallpaper
 
 `make test` installs into a throwaway Arch container, starts a headless labwc
 session, checks that the bar, wallpaper, notifications and a terminal are
-running, takes a screenshot to `test/out/desktop.png`, then uninstalls and
+running and the icon theme was rendered, takes a screenshot to `test/out/desktop.png`, then uninstalls and
 checks your original files came back. Needs docker.
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). The sixteen terminal colours follow the dark set
-from [Olo](https://github.com/benmyles/olo) (MIT).
+MIT. See [LICENSE](LICENSE). The icon drawings and the sixteen terminal
+colours are from [Olo](https://github.com/benmyles/olo) (MIT); see
+[icons/NOTICE.md](icons/NOTICE.md).

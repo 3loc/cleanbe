@@ -19,6 +19,9 @@ done < "$list"
 for f in "$config/kitty/kitty.conf" "$config/ghostty/config"; do
   if [ -f "$f" ]; then sed -i '/# cleanbe$/d' "$f"; fi
 done
+if [ -e "$data/icons/CleanBe/index.theme" ]; then
+  rm -rf "$data/icons/CleanBe"; echo "removed  $data/icons/CleanBe"
+fi
 rm -f "$list" "$data/cleanbe/wallpaper.png" "$data/cleanbe/wallpaper.png.stamp"
 rmdir "$data/cleanbe" 2>/dev/null || true
 echo "uninstall: done"

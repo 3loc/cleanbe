@@ -42,6 +42,7 @@ wallpaper:
 reload:
 	-labwc --reconfigure
 	-pkill -USR2 -x waybar
+	-if command -v qs >/dev/null 2>&1; then qs kill -c cleanbe; pkill -x waybar; (qs -c cleanbe >/dev/null 2>&1 &); fi
 	-makoctl reload
 	-pkill -x swaybg
 	"$(BIN)/cleanbe-wallpaper" --ensure
@@ -52,6 +53,8 @@ check: all
 	  sh -n $$f || exit 1; done
 	@python3 -c "import sys,xml.dom.minidom as m;[m.parse(f) for f in sys.argv[1:]]" \
 	  $(BUILD)/labwc/rc.xml $(BUILD)/labwc/menu.xml $(BUILD)/themes/CleanBe/labwc/*.svg
+	@python3 -m py_compile icons/build.py
+	@awk -F"\t" '!/^#/ && NF { f="icons/svg/" $$3 ".svg"; if ((getline l < f) < 0) { print "check: map.tsv names missing drawing " f; bad=1 } close(f) } END { exit bad }' icons/map.tsv
 	@echo "check: ok"
 
 test:

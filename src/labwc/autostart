@@ -2,5 +2,10 @@
 "$HOME/.local/bin/cleanbe-wallpaper" --ensure
 swaybg -m fill -c '@ground@' \
   -i "${XDG_DATA_HOME:-$HOME/.local/share}/cleanbe/wallpaper.png" >/dev/null 2>&1 &
-waybar >/dev/null 2>&1 &
+# The bar is drawn by Quickshell; where that is not installed, waybar stands in.
+if command -v qs >/dev/null 2>&1; then
+  qs -c cleanbe >/dev/null 2>&1 &
+else
+  waybar >/dev/null 2>&1 &
+fi
 mako >/dev/null 2>&1 &

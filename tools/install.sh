@@ -36,7 +36,7 @@ tree() {  # tree <subdir-of-build> <destdir> [mode]
   rm -f "$log.files"
 }
 
-for d in labwc waybar fuzzel mako foot gtk-3.0 gtk-4.0; do tree "$d" "$config/$d"; done
+for d in labwc waybar quickshell fuzzel mako foot gtk-3.0 gtk-4.0; do tree "$d" "$config/$d"; done
 tree themes "$data/themes"
 tree bin "$HOME/.local/bin" 755
 put "$build/kitty/cleanbe.conf" "$config/kitty/cleanbe.conf"
@@ -66,10 +66,20 @@ if command -v ghostty >/dev/null 2>&1; then
   hook "$config/ghostty/config" 'theme = cleanbe # cleanbe'
 fi
 
+# Icon theme: rendered from the drawings in icons/, only when they changed.
+if command -v rsvg-convert >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1; then
+  r=$(python3 "$(dirname "$0")/../icons/build.py" "$(dirname "$0")/../icons" "$data/icons/CleanBe")
+  [ "$r" = UNCHANGED ] || echo "icons  $data/icons/CleanBe" | tee -a "$log"
+else
+  echo "install: no rsvg-convert or python3, icon theme skipped" >&2
+fi
+
 # Tell portal-aware apps (browsers, Electron, libadwaita) the system is dark.
 if command -v gsettings >/dev/null 2>&1 && [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
   gsettings set org.gnome.desktop.interface color-scheme prefer-dark 2>/dev/null || true
   gsettings set org.gnome.desktop.interface gtk-theme Adwaita-dark 2>/dev/null || true
+  [ ! -e "$data/icons/CleanBe/index.theme" ] \
+    || gsettings set org.gnome.desktop.interface icon-theme CleanBe 2>/dev/null || true
 fi
 
 echo "install: $(wc -l < "$log" | tr -d ' ') changed"

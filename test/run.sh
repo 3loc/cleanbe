@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 mkdir -p test/out
 docker run --rm --cap-add SYS_NICE --hostname cleanbe \
   -v "$PWD":/src:ro -v "$PWD/test/out":/out archlinux:latest sh -euc '
-  pacman -Syu --noconfirm --needed make python grim zenity sudo >/dev/null 2>&1
+  pacman -Syu --noconfirm --needed make python grim sudo >/dev/null 2>&1
   useradd -m user
   cp -r /src /home/user/cleanbe && rm -rf /home/user/cleanbe/build /home/user/cleanbe/test/out
   mkdir -p /home/user/.config/mako && echo "# mine" > /home/user/.config/mako/config
